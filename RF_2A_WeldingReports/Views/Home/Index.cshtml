@@ -1,0 +1,12 @@
+﻿@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Отчеты пайки</h1>
+    <div style="align-content:center">
+       <p>Выберите интересующий вас отчет:</p>
+       @Html.ActionLink("Отслеживание авторизаций", "OperatorLogins", "",htmlAttributes: new { @class = "btn btn-outline-info btn-lg" })
+       @Html.ActionLink("Отчет по серийному номеру", "SerialReport", "", htmlAttributes: new { @class = "btn btn-outline-primary btn-lg" })
+    </div>
+</div>

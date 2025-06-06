@@ -1,0 +1,6 @@
+﻿dotnet ef dbcontext scaffold "Data Source=brkirsqldb1;Initial Catalog=BekoLLCSQL;Persist Security Info=True;User ID=app_WebWeldingReports;Password=Welding2021Pass" Microsoft.EntityFrameworkCore.SqlServer --output-dir Models
+
+dotnet ef dbcontext scaffold "Data Source=brkirsqldb1;Initial Catalog=BekoLLCSQL;Persist Security Info=True;User ID=app_WebWeldingReports;Password=Welding2021Pass" Microsoft.EntityFrameworkCore.SqlServer --output-dir Models --table PRODUCT
+
+
+dotnet ef dbcontext scaffold "Data Source=BRKIR164V;database=HRM83;uid=transport;pwd=transport12345;Application Name=WebWeldingReports" Microsoft.EntityFrameworkCore.SqlServer --output-dir Models --table Transport_EMPL

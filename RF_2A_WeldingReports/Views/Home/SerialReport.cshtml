@@ -1,0 +1,98 @@
+﻿@model RF_2A_WeldingReports.Models.BarcodeDetail
+@using RF_2A_WeldingReports.Models
+
+@{
+    ViewData["Title"] = "SerialReport";
+}
+
+<h1>Отчет по серийному номеру</h1>
+
+
+<br />
+
+<form asp-action="SerialReport" asp-controller="Home" autocomplete="off">
+    <div>
+        <label>Баркод (73...): </label>
+        <input type="text" asp-for="Barcode" style="width:210px;" />
+        <input type="submit" value="Применить" />
+        <span>@*&emsp;*@&nbsp;</span>
+        @Html.ActionLink("Экспорт в excel", "SerialReportToExcel", new { barcode = Model?.Barcode })
+        <br />
+        <span asp-validation-for="Barcode" style="color:red"></span>
+    </div>
+</form>
+@if (Model != null && Model.Items != null)
+{
+    <br />
+    <br />
+    <h3 style="text-align:center">Отчет по холодильнику <b>@Model.Barcode</b></h3>
+    <h3 style="text-align:center">(модель <b>@Model.ModelShortName)</b></h3>
+    <br />
+    @foreach (BarcodeDetailItem item in Model.Items)
+    {
+        <input type="text" readonly value=" @item.DateTime.ToLongDateString()  @item.DateTime.ToLongTimeString()" style="width:220px; background-color:aliceblue" />
+        <label>(прошел первую станцию пайки)</label>
+        <br />
+        <div class="bd-callout bd-callout-info" style="margin-right:auto; border-bottom:none; border-top:none; border-right:none;">
+            @if (item.OperatorLoginList == null || item.OperatorLoginList.Count == 0)
+            {
+                <label>На момент прохождения холодильником первой точки пайки нет зарегистрированных операторов.</label>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>
+                                Точки пайки
+                            </th>
+                            <th>
+                                ФИО
+                            </th>
+                            <th>
+                                BR
+                            </th>
+                            <th>
+                                Время входа
+                            </th>
+                            <th>
+                                Время выхода
+                            </th>
+                            <th>
+                                Станция пайки
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (OperatorLogin row in item.OperatorLoginList)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="text" readonly value=" @row.WeldingPoints" style="background-color:lightcyan" />
+                                </td>
+                                <td>
+                                    @row.FIO
+                                </td>
+                                <td>
+                                    @row.OperatorId
+                                </td>
+                                <td>
+                                    @row.LoginTime.ToLongDateString() @row.LoginTime.ToLongTimeString()
+                                </td>
+                                <td>
+                                    @row.LogoutTime?.ToLongDateString() @row.LogoutTime?.ToLongTimeString()
+                                </td>
+                                <td>
+                                    <span title="Глобальный номер станции: @row.Station"> Станция @Html.DisplayFor(modelItem => row.LocStation)</span>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            }
+        </div>
+        <br />
+        <br />
+    }
+}

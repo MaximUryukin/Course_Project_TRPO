@@ -1,0 +1,26 @@
+﻿‭C010 A000 0EA2‬
+
+
+Настройки конфига
+
+Время в секундах, сколько отображать оператору сообщение на экране
+	<add key="TimeToHideAnimateSec" value="7"/>
+
+Номера станций пайки в таблице [BekoLLCSQL].[dbo].[LOCATIONS]
+	<add key="Station1Location" value="2"/>
+	<add key="Station2Location" value="3"/>
+	<add key="Station3Location" value="18"/>
+	<add key="Station4Location" value="19"/>
+
+	<add key="AutoLogoutShiftEndEnable" value="1"/> Авторазлогинивание при окончании смены. 0 - не работает. 1 - регистрация всех операторов будет завершена.
+	<add key="MaxHoursToFindNextShift" value="72"/> - количество часов для поиска следующей смены
+	<add key="AutoLogoutMaxTimeEnable" value="1"/> - разрешить автовыход через индивидуальный таймаут
+	<add key="MaxHoursToIndividAutoLogout" value="12"/> - количество часов для индивидуального разлогина
+
+
+	
+
+Максимальное время нахождения оператора в системе. Используется для авторазлогина при работе без смен и для автозакрытия устаревших записей. 
+То есть при запуске приложения все открытые регистрации будут закрыты или текущим временем или через указанное количество часов после открытия, 
+в зависимости от того, что наступит ранее.
+	<add key="MaxHoursToAutoLogout" value="12"/>

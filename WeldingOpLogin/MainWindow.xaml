@@ -1,0 +1,87 @@
+﻿<Window x:Class="WeldingOpLogin.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WeldingOpLogin"
+        mc:Ignorable="d"
+        Title="Регистрация операторов пайки" 
+        Height="768" Width="1366" Loaded="Window_Loaded" Closed="Window_Closed" Closing="Window_Closing">
+    <Window.Resources>
+        <Style x:Key="MyButtonStyle" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border BorderBrush="Black" BorderThickness="1">
+                            <Grid Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" Margin="10,0,10,0"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel LastChildFill="True">
+        <StatusBar DockPanel.Dock="Bottom">
+
+
+            <Label x:Name="gLabelSQLMain" Content="SQL DB"  Foreground="Red"/>
+            <Label x:Name="gLabelSQLTest" Content="is test DB" Foreground="Blue" Visibility="Collapsed" />
+            <Separator/>
+            <Label x:Name="gLabelSQL1C" Content="SQL 1C"  Foreground="Red"/>
+            <Separator/>
+            <Label x:Name="gLabelSick" Content="Sick Scanner" Foreground="Red"/>
+            <Separator/>
+            <Label x:Name="gLabelCOM" Content="COM card reader"  Foreground="Red" Visibility="Collapsed"/>
+            <Button x:Name="gBtnTest" Content="Test" Click="gBtnTest_Click" Visibility="Collapsed" />
+            <StatusBarItem HorizontalAlignment="Right">
+                <Label x:Name="gTime" Content="12:34:56" HorizontalAlignment= "Right"/>
+            </StatusBarItem>
+        </StatusBar>
+        <!--<Viewbox >-->
+        <Grid ShowGridLines="False">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*"/>
+                <RowDefinition Height="8*"/>
+                <RowDefinition Height="3*"/>
+                <RowDefinition Height="1*"/>
+                <RowDefinition Height="3*"/>
+            </Grid.RowDefinitions>
+            <Image Source="/Resources/BekoLogo.png"  HorizontalAlignment="Left" Margin="20"/>
+            <Label Content="Система авторизации операторов" HorizontalAlignment="Center" FontSize="50"/>
+            <Grid Grid.Row="1" x:Name="gGrigBtns">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1*"/>
+                    <RowDefinition Height="4*"/>
+                    <RowDefinition Height="1*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+            </Grid>
+            <!--messages-->
+            <TextBlock x:Name="gTextBoxMsg" Grid.Row="2" Text="Текст сообщения оператору" Foreground="Blue" FontSize="38" 
+                   TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
+            <!--additional indicators-->
+            <StackPanel Visibility="Collapsed" Orientation="Horizontal" Grid.Row="3" HorizontalAlignment="Left">
+                <Label x:Name="gLabelTimeToLogout" Content="Автовыход всех в " Grid.Column="1" VerticalAlignment="Center" HorizontalContentAlignment="Right" FontSize="18"/>
+                <TextBox x:Name="gEditTimeToLogout" Grid.Column="3" Text="2020-01-01 01:01:01" FontSize="30" VerticalAlignment="Center" HorizontalAlignment="Stretch" 
+                         IsReadOnly ="True" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Grid.Row="3" HorizontalAlignment="Right">                
+                <Label Content="Серийный номер на точке №2" Grid.Column="1" VerticalAlignment="Center" HorizontalContentAlignment="Right" FontSize="18"/>
+                <TextBox x:Name="gEditSerial" Grid.Column="3" Text="0123456789012345678912" FontSize="30" VerticalAlignment="Center" HorizontalAlignment="Stretch" 
+                         IsReadOnly ="True" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <!--logs-->
+            <ListBox x:Name="gListBoxLog" Grid.Row="4" />
+        </Grid>
+    </DockPanel>
+</Window>

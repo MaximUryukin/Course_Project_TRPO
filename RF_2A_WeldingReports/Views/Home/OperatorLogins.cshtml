@@ -1,0 +1,82 @@
+﻿@model IEnumerable<RF_2A_WeldingReports.Models.OperatorLogin>
+
+@{
+    ViewData["Title"] = "OperatorLogin";
+}
+
+<h1>Отслеживание авторизаций пайки</h1>
+
+
+<br />
+
+<form method="post">
+    <div>
+        <label>Диапазон регистрации (LoginTime): </label>
+        <input type="datetime-local" name="gDateBegin" value="@ViewBag.dateBegin" />
+        <input type="datetime-local" name="gDateEnd" value="@ViewBag.dateEnd" />
+        <input type="submit" value="Применить" />
+        <span>@*&emsp;*@&nbsp;</span>
+        @Html.ActionLink("Экспорт в excel", "OperatorLoginToExcel", new { gDateBegin = ViewBag.dateBegin, gDateEnd = ViewBag.dateEnd })
+        <br />
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    </div>
+</form>
+    <p> </p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.LocStation)
+                </th>
+                @*<th>
+                        @Html.DisplayNameFor(model => model.Station)
+                    </th>*@
+                <th>
+                    @Html.DisplayNameFor(model => model.OperatorId)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.FIO)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.LoginTime)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.LogoutTime)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.WeldingPoints)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <span title="Глобальный номер станции: @item.Station"> Станция @Html.DisplayFor(modelItem => item.LocStation)</span>
+                    </td>
+                    @*<td>
+                            @Html.DisplayFor(modelItem => item.Station)
+                        </td>*@
+                    <td>
+                        @Html.DisplayFor(modelItem => item.OperatorId)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.FIO)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LoginTime)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LogoutTime)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.WeldingPoints)
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+

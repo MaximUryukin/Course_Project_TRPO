@@ -1,0 +1,8 @@
+﻿@{
+    ViewData["Title"] = "ErrorDB";
+}
+<h1>Ошибка при работе с БД</h1>
+<p style="color:red">Произошла ишибка при работе с базой данных. При повторении ошибки обратитесь в ИТ отдел.</p>
+<p><b>Модуль вызвавший ошибку:</b> @ViewBag.ErrorModule</p>
+<p><b>Описание ошибки:</b> @ViewBag.ErrorMessage</p>
+<a class="btn btn-outline-primary" href="https://digiport.arcelik.com/servicedesk/customer/portal/5" target="_blank">Создать запрос</a>
