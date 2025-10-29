@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -58,7 +59,7 @@ namespace WeldingOpLogin
 
         //private readonly bio.Reader reader = new bio.Reader(); //card reader
         //private readonly brnet_GetUserId.ws_GetUserId ws = new brnet_GetUserId.ws_GetUserId(); //
-        class OneStation
+        public class OneStation
         {
             public bool IsLogin;
             //public int CardCode; //1873 - номер с bio
@@ -92,8 +93,15 @@ namespace WeldingOpLogin
 
         int timerBlinkStep = 0;
         readonly DispatcherTimer timerBlinkMsg = new DispatcherTimer();
+        public OneStation[] RegisteredStations = new OneStation[countStations];
+
+        // Этот массив изначально пуст и наполняется при удачной регистрации
         public MainWindow()
         {
+            for (int i = 0; i < countStations; i++)
+            {
+                RegisteredStations[i] = new OneStation();
+            }
             InitializeComponent();
             string curSettingName = "";
             try
@@ -159,7 +167,7 @@ namespace WeldingOpLogin
             InitSQL1C();
             InitSick();
             CreateGUI();
-            InitTimerRegistration();
+            //InitTimerRegistration();
 
             InitTimerHideMsg();
             ShowOperMessage("Welcome \nto new app!");
@@ -194,7 +202,7 @@ namespace WeldingOpLogin
 
         private void InitBekoLLCDB()
         {
-            string connString = ConfigurationManager.ConnectionStrings["conStr"].ToString();
+            string connString = ConfigurationManager.ConnectionStrings["conStrTestDB"].ToString();
             if (cUseTestDB)
             {
                 connString = ConfigurationManager.ConnectionStrings["conStrTestDB"].ToString();
@@ -702,6 +710,7 @@ namespace WeldingOpLogin
 
             string comport = ConfigurationManager.AppSettings["ComPort"];
             if (Environment.UserName.Contains("26046684")) comport = "COM7";
+            if (Environment.UserName.Contains("C0700720")) comport = "COM3";
             hidReader = new HidComReader.Reader(comport);
             hidReader.CardNumberReceived += Reader_DataReceived;
         }
@@ -815,13 +824,18 @@ namespace WeldingOpLogin
 
             Button curBtn = gBtnInPoints[NumStationInProgress - 1];
 
-            PointsWindow pw = new PointsWindow();
+            //PointsWindow pw = new PointsWindow();
+            // определяем тип окна в зависимости от названия кнопки
+            bool isLockring = curBtn.Content.ToString().Contains("Локринг");
+            var pointsWindowType = isLockring ? typeof(LockringPointsWindow) : typeof(PointsWindow);
+            dynamic pw = Activator.CreateInstance(pointsWindowType); // динамическое создание окна нужного типа
             pw.Owner = this;
-            if (!int.TryParse(curBtn.Tag.ToString(), out pw.StationNumber))
+            if (!int.TryParse(curBtn.Tag.ToString(), out int StationNumber)) // pw.StationNumber
             {
                 MessageBox.Show("Ошибка работы обработки номера станции.");
                 myLog.WriteLog("Ошибка работы обработки номера станции. curBtn.Tag = " + (string)curBtn.Tag);
             }
+
 
             pw.StationPoints = stationPoints;
             pw.OperatorId = stationInProgress.OperatorId;
@@ -946,31 +960,36 @@ namespace WeldingOpLogin
                 gTextBoxMsg.Visibility = Visibility.Visible;
             });
         }
-
+        /*
         private void gBtnInPoints_Click(object sender, RoutedEventArgs e)
         {
             Button curBtn = sender as Button;
             try
             {
-                int newSationNumber = 0;
-                newSationNumber = int.Parse(curBtn.Tag.ToString());
-                if (newSationNumber != NumStationInProgress)
+                int newStationNumber = 0;
+                newStationNumber = int.Parse(curBtn.Tag.ToString());
+                if (newStationNumber != NumStationInProgress)
                 {
-                    NumStationInProgress = newSationNumber;
-                    timerToReadCard.Start();
+                    NumStationInProgress = newStationNumber;
+                    ///////////timerToReadCard.Start();
                     string msg = "Отсканируйте карту (станция " + cStationsDescription[NumStationInProgress - 1] + ")";
-                    if (IsTimeForNewCardMsg)
-                    {
-                        ShowOperMessage(msg + "\nИспользуйте новый пропуск", MsgColors.Red);
-                    }
+                    bool isLockringStation = IsLockringStation(newStationNumber);
+                    if (isLockringStation)
+                        OpenLockringPointsWindowWithFakeUser(newStationNumber);
                     else
-                    {
-                        ShowOperMessage(msg);
-                    }
+                        OpenPointsWindowWithFakeUser(newStationNumber);
+                    //////if (IsTimeForNewCardMsg)
+                    ////////{
+                    //////    ShowOperMessage(msg + "\nИспользуйте новый пропуск", MsgColors.Red);
+                    //////}
+                    /////////else
+                    /////////{
+                    //////    ShowOperMessage(msg);
+                    ////////}
                 }
                 else
                 {
-                    timerToReadCard.Stop();
+                    ////////timerToReadCard.Stop();
                     Thread.Sleep(100);
                     NumStationInProgress = 0;
                     ShowOperMessage("Регистрация отменена");
@@ -980,6 +999,12 @@ namespace WeldingOpLogin
             {
                 myLog.WriteLog("Ошибка при нажатии на кнопку станции " + curBtn.Name + " Error: " + ex.Message);
             }
+        }*/
+
+        private bool IsLockringStation(int stationNumber)
+        {
+            // Определение типа станции на основании описания станций из конфигурационного файла
+            return cStationsDescription[stationNumber - 1].Contains("Локринг");
         }
 
         private void ClearStation(int numSt)
@@ -999,7 +1024,7 @@ namespace WeldingOpLogin
             else myLog.WriteLog("ClearStation error numSt=" + numSt);
         }
 
-        private void gBtnOutPoints_Click(object sender, RoutedEventArgs e)
+        /*private void gBtnOutPoints_Click(object sender, RoutedEventArgs e)
         {
             Button curBtn = sender as Button;
             int numSt = int.Parse(curBtn.Tag.ToString());
@@ -1015,7 +1040,7 @@ namespace WeldingOpLogin
                 ClearStation(numSt);
                 NumStationInProgress = 0; //здесь и очистим всю графику
             }
-        }
+        }*/
 
         private void StartClock()
         {
@@ -1076,6 +1101,189 @@ namespace WeldingOpLogin
                     TimerToIndivAutoLogout_Elapsed(i + 1);
                 }
             }
+        }
+        public Dictionary<string, int> GlobalStationPoints = new Dictionary<string, int>();
+        private void OpenLockringPointsWindowWithFakeUser(int stationNumber)
+        {
+            var fakeUserData = new { OperatorId = "FAKE_OPERATOR_ID", FullName = "Фейк оператор" };
+
+            var emptyStationPoints = new Dictionary<string, int>();
+
+            LockringPointsWindow lockringPointsWindow = new LockringPointsWindow()
+            {
+                StationNumber = stationNumber,
+                OperatorId = fakeUserData.OperatorId,
+                StationPoints = emptyStationPoints
+            };
+
+            // Присваиваем владельцу текущего окна и подписываемся на событие завершения операции
+            lockringPointsWindow.Owner = this;
+            lockringPointsWindow.SaveOperationCompleted += OnLockringPointsSaved;
+
+            lockringPointsWindow.ShowDialog();
+
+            if (lockringPointsWindow.DialogResult == true)
+            {
+                stationInProgress.IsLogin = true;
+                stationInProgress.LoginTime = DateTime.Now;
+                stationInProgress.PointsString = GetStringListPoints(stationNumber, GlobalStationPoints);
+                gBtnInPoints[stationNumber - 1].Content = $"Станция №{stationNumber}\n{fakeUserData.FullName}\nТочки: {stationInProgress.PointsString}";
+                gBtnInPoints[stationNumber - 1].Background = Brushes.Green;
+                gBtnOutPoints[stationNumber - 1].Visibility = Visibility.Visible;
+            }
+            else
+            {
+                // Если нажали "Отмена", возвращаем станцию в свободное состояние
+                ResetStation(stationNumber);
+            }
+        }
+
+        // Обработчик события, сохраняющий данные
+        private void OnLockringPointsSaved(bool? dialogResult, Dictionary<string, int> selectedPoints)
+        {
+            if (dialogResult.HasValue && dialogResult.Value)
+            {
+                // Обновляем общий словарь точек для станции
+                foreach (var point in selectedPoints)
+                {
+                    if (!GlobalStationPoints.ContainsKey(point.Key))
+                    {
+                        GlobalStationPoints.Add(point.Key, point.Value);
+                    }
+                }
+            }
+        }
+
+        private void OpenPointsWindowWithFakeUser(int stationNumber)
+        {
+            var fakeUserData = new
+            {
+                OperatorId = "FAKE_OPERATOR_ID",
+                FullName = "Фейк оператор"
+            };
+
+            var emptyStationPoints = new Dictionary<string, int>();
+
+            PointsWindow pointsWindow = new PointsWindow()
+            {
+                StationNumber = stationNumber,
+                OperatorId = fakeUserData.OperatorId,
+                StationPoints = emptyStationPoints
+            };
+
+            pointsWindow.Owner = this;
+            pointsWindow.ShowDialog();
+
+            if (pointsWindow.DialogResult == true)
+            {
+                stationInProgress.IsLogin = true;
+                stationInProgress.LoginTime = DateTime.Now;
+                stationInProgress.PointsString = GetStringListPoints(stationNumber, GlobalStationPoints);
+                gBtnInPoints[stationNumber - 1].Content = $"Станция №{stationNumber}\n{fakeUserData.FullName}\nТочки: {stationInProgress.PointsString}";
+                gBtnInPoints[stationNumber - 1].Background = Brushes.Green;
+                gBtnOutPoints[stationNumber - 1].Visibility = Visibility.Visible;
+            }
+            else
+            {
+                // Если нажали "Отмена", вернём станцию в свободное состояние
+                ResetStation(stationNumber);
+            }
+        }
+
+        private void ResetStation(int stationNumber)
+        {
+            // Вернуть кнопку регистрации в исходное состояние
+            gBtnInPoints[stationNumber - 1].Content = cCaptionNoOperator;
+            gBtnInPoints[stationNumber - 1].Background = Brushes.Red;
+            gBtnOutPoints[stationNumber - 1].Visibility = Visibility.Collapsed;
+
+            // Очистить информацию о регистрации
+            Stations[stationNumber - 1].IsLogin = false;       // <- теперь точно устанавливаем статус незанятости
+            Stations[stationNumber - 1].OperatorId = "";
+            Stations[stationNumber - 1].PointsString = "";
+            Stations[stationNumber - 1].LoginTime = default(DateTime);
+
+            // Дополнительно удаляем привязанные точки
+            RemovePointsForStation(stationNumber);           // этот метод уже работает верно
+        }
+
+        // Вспомогательная функция для удаления информации о пунктах подключения для заданной станции
+        private void RemovePointsForStation(int stationNumber)
+        {
+            List<string> keysToRemove = new List<string>();
+            foreach (var point in GlobalStationPoints.Where(p => p.Value == stationNumber))
+            {
+                keysToRemove.Add(point.Key);
+            }
+            foreach (var key in keysToRemove)
+            {
+                GlobalStationPoints.Remove(key);
+            }
+        }
+
+        private void gBtnOutPoints_Click(object sender, RoutedEventArgs e)
+        {
+            Button curBtn = sender as Button;
+            int numSt = int.Parse(curBtn.Tag.ToString());
+
+            ConfirmWindow cw = new ConfirmWindow
+            {
+                StationNumber = numSt,
+                Owner = this
+            };
+            if (cw.ShowDialog() == true)
+            {
+                ResetStation(numSt); // Правильно сбрасываем состояние станции
+            }
+        }
+
+        // Добавляем глобальную переменную, отслеживающую список активных станций
+        private HashSet<int> ActiveStations = new HashSet<int>();
+
+        private void gBtnInPoints_Click(object sender, RoutedEventArgs e)
+        {
+            Button curBtn = sender as Button;
+            try
+            {
+                int newStationNumber = int.Parse(curBtn.Tag.ToString());
+
+                // Проверка состояния станции непосредственно по объекту StationInfo
+                if ((curBtn.Background as SolidColorBrush)?.Color == Colors.Green)
+                {
+                    ShowOperMessage("Эта станция уже занята! Используйте кнопку 'Выход', чтобы освободить её.");
+                    return;
+                }
+
+                // Начинаем процесс регистрации на новой станции
+                RegisterOnStation(newStationNumber);
+            }
+            catch (Exception ex)
+            {
+                myLog.WriteLog("Ошибка при нажатии на кнопку станции " + curBtn.Name + " Error: " + ex.Message);
+            }
+        }
+
+        // Метод регистрации на станции
+        private void RegisterOnStation(int stationNumber)
+        {
+            // Регистрация нового оператора на выбранной станции
+            var fakeUserData = new
+            {
+                OperatorId = "FAKE_OPERATOR_ID",
+                FullName = "Фейк оператор"
+            };
+
+            var emptyStationPoints = new Dictionary<string, int>();
+
+            // Определяем тип окна регистрации точек
+            bool isLockringStation = IsLockringStation(stationNumber);
+            if (isLockringStation)
+                OpenLockringPointsWindowWithFakeUser(stationNumber);
+            else
+                OpenPointsWindowWithFakeUser(stationNumber);
+
+            // Установка флага занятости после успешной регистрации
+            Stations[stationNumber - 1].IsLogin = true;
         }
     }
 }

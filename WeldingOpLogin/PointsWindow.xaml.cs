@@ -12,7 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-
+/*
 namespace WeldingOpLogin
 {
     /// <summary>
@@ -23,6 +23,7 @@ namespace WeldingOpLogin
         public int StationNumber;
         public string OperatorId;
         public Dictionary<string, int> StationPoints; //список точек других станций    //инициализируем из родителького окна перед вызовом
+
         public PointsWindow()
         {
             InitializeComponent();
@@ -102,6 +103,70 @@ namespace WeldingOpLogin
             this.DialogResult = false;
         }
 
-
     }
 }
+*/
+namespace WeldingOpLogin
+{
+    public partial class PointsWindow : Window
+    {
+        public int StationNumber;
+        public string OperatorId;
+        internal Dictionary<string, int> StationPoints;
+
+        public PointsWindow()
+        {
+            InitializeComponent();
+        }
+
+        private void Window_Loaded(object sender, EventArgs e)
+        {
+            foreach (var point in ((MainWindow)Owner).GlobalStationPoints)
+            {
+                Button button = FindName("gBtn" + point.Key) as Button;
+                if (button != null && point.Value != StationNumber)
+                {
+                    button.IsEnabled = false;
+                    button.Background = Brushes.Gray;
+                    button.Content = "#" + button.Content + "\n ст." + point.Value;
+                    button.FontSize = 24;
+                    button.HorizontalContentAlignment = HorizontalAlignment.Center;
+                }
+            }
+        }
+
+        private void BtnPointPressed(object sender, RoutedEventArgs e)
+        {
+            Button curBtn = sender as Button;
+            string tag = curBtn.Tag.ToString();
+
+            if (!((MainWindow)Owner).GlobalStationPoints.ContainsKey(tag))
+            {
+                ((MainWindow)Owner).GlobalStationPoints[tag] = StationNumber;
+                curBtn.Background = Brushes.LimeGreen;
+            }
+            else
+            {
+                curBtn.Background = Brushes.Transparent;
+            }
+
+            UpdateGUIListPoints();
+        }
+
+        private void UpdateGUIListPoints()
+        {
+            gLabelPoints.Content = string.Join(", ", ((MainWindow)Owner).GlobalStationPoints.Where(p => p.Value == StationNumber).Select(p => p.Key));
+        }
+
+        private void GBtnSave_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = true;
+        }
+
+        private void GBtnCancel_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+        }
+    }
+}
+
